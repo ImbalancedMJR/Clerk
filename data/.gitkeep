@@ -1,0 +1,9 @@
+# Clerk — data directory
+# This folder stores runtime data:
+#   - index.db          (SQLite file index)
+#   - chroma/           (ChromaDB embeddings)
+#   - clerk.log         (application log)
+#   - escalation_log.jsonl (API call history)
+#   - session_history.json (conversation history)
+#
+# Do NOT commit this folder to git (it's in .gitignore)

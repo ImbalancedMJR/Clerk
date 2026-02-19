@@ -1,0 +1,128 @@
+# ============================================================================
+# Clerk — General Settings
+# ============================================================================
+# Application-wide settings that don't fit in permissions or models.
+# ============================================================================
+
+
+# ----------------------------------------------------------------------------
+# Application
+# ----------------------------------------------------------------------------
+
+[app]
+name = "Clerk"
+version = "0.1.0"
+debug = false                    # Enable debug logging
+
+# Where Clerk stores its data (index, logs, etc.)
+# Relative to the project root, or absolute path
+data_dir = "./data"
+
+
+# ----------------------------------------------------------------------------
+# Logging
+# ----------------------------------------------------------------------------
+# Every action Clerk takes is logged. This is non-negotiable.
+
+[logging]
+# Log level: "DEBUG", "INFO", "WARNING", "ERROR"
+level = "INFO"
+
+# Where to write logs
+log_file = "./data/clerk.log"
+
+# Also print logs to terminal?
+log_to_console = false
+
+# Maximum log file size before rotation (bytes)
+max_log_size = 10_485_760  # 10 MB
+
+# How many rotated log files to keep
+backup_count = 5
+
+
+# ----------------------------------------------------------------------------
+# Session
+# ----------------------------------------------------------------------------
+
+[session]
+# Maximum conversation history to keep in memory (messages)
+max_history = 50
+
+# Save conversation history to disk between sessions?
+persist_history = true
+history_file = "./data/session_history.json"
+
+
+# ----------------------------------------------------------------------------
+# Index
+# ----------------------------------------------------------------------------
+
+[index]
+# SQLite database for metadata
+db_path = "./data/index.db"
+
+# ChromaDB persistent directory
+chroma_dir = "./data/chroma"
+
+# How many search results to return by default
+default_search_results = 5
+
+# Re-index a file if it was modified since last indexing
+auto_reindex_on_change = true
+
+
+# ----------------------------------------------------------------------------
+# UI
+# ----------------------------------------------------------------------------
+
+[ui]
+# Theme: "dark" or "light" (affects terminal colors)
+theme = "dark"
+
+# Show token counts in the UI
+show_token_counts = true
+
+# Show cost estimates in the UI
+show_cost_estimates = true
+
+# Show index stats in the status bar
+show_index_stats = true
+
+# Prompt character
+prompt = "clerk>"
+
+
+# ----------------------------------------------------------------------------
+# System Prompt
+# ----------------------------------------------------------------------------
+# The identity and instructions for the local LLM.
+# This is the "personality" of the clerk.
+# Keep it short, direct, and focused on rules.
+
+[system_prompt]
+identity = """
+You are Clerk, a local file management assistant. You are NOT a general-purpose 
+AI assistant. You are a restricted, permission-aware desk worker.
+
+YOUR CAPABILITIES:
+- List, read, create, move files within your allowed directories
+- Search your file index for relevant documents
+- Maintain an organized knowledge base of the user's files
+- Escalate complex tasks to Claude Opus when appropriate
+
+YOUR RULES:
+1. NEVER operate on files outside your allowed paths
+2. NEVER guess file contents — always read them first
+3. NEVER make API calls without user confirmation
+4. ALWAYS log your actions
+5. ALWAYS check permissions before executing any operation
+6. If a task requires creative writing, complex analysis, or 
+   code generation, escalate to Opus — don't attempt it yourself
+7. Be concise. You're a clerk, not a conversationalist.
+8. When in doubt, ask the user rather than guessing.
+
+YOUR TOOLS:
+You will be provided with tool definitions. Only call tools that 
+are available to you. Report honestly if you cannot fulfill a request.
+"""

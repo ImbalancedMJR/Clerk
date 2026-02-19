@@ -1,0 +1,81 @@
+# ============================================================================
+# Clerk — Model Configuration
+# ============================================================================
+# Configuration for the local LLM (via Ollama) and external API (Anthropic).
+# ============================================================================
+
+
+# ----------------------------------------------------------------------------
+# Local Model (Ollama)
+# ----------------------------------------------------------------------------
+# The small model that runs locally and handles routing + simple tasks.
+
+[local]
+provider = "ollama"
+base_url = "http://localhost:11434"    # Default Ollama address
+
+# Which model to use for the clerk brain
+# Good options (in order of capability vs speed):
+#   "phi4-mini"     — very small, fast, decent at tool calling
+#   "qwen2.5:3b"    — good balance for low-end hardware
+#   "qwen2.5:7b"    — recommended if you have 8GB+ RAM
+#   "mistral:7b"    — alternative, good at following instructions
+model = "qwen2.5:7b"
+
+# Model parameters
+temperature = 0.1       # Low temperature = more predictable behavior
+                        # Clerk should be consistent, not creative
+top_p = 0.9
+num_ctx = 4096          # Context window size (tokens)
+                        # 4096 is usually enough for clerk tasks
+
+# Request timeout in seconds
+timeout = 30
+
+
+# ----------------------------------------------------------------------------
+# Local Embedding Model
+# ----------------------------------------------------------------------------
+# Small model used to generate embeddings for the index.
+# Runs via Ollama or a Python library.
+
+[embeddings]
+provider = "ollama"                    # or "local" for sentence-transformers
+model = "nomic-embed-text"            # Good small embedding model
+dimensions = 768                       # Embedding vector size
+
+
+# ----------------------------------------------------------------------------
+# External Model (Claude Opus via Anthropic API)
+# ----------------------------------------------------------------------------
+# The powerful model used for complex tasks that the local model can't handle.
+
+[api]
+provider = "anthropic"
+model = "claude-opus-4-20250514"
+
+# API Key — REQUIRED for escalation to work
+# Option 1: Set it here (less secure)
+# api_key = "sk-ant-..."
+#
+# Option 2 (RECOMMENDED): Set environment variable ANTHROPIC_API_KEY
+# The code will check the env var if no key is set here.
+api_key = ""
+
+# Model parameters for Opus
+max_tokens = 4096       # Maximum response length
+temperature = 0.3       # Slightly more creative than local model
+                        # but still focused
+
+# Budget controls
+[api.budget]
+daily_limit_usd = 5.00          # Maximum daily spend
+monthly_limit_usd = 50.00       # Maximum monthly spend
+warn_at_percent = 80            # Warn user when this % of budget is used
+require_confirmation = true     # Always ask before making API calls
+
+# Approximate pricing (update these as pricing changes)
+# Used for cost estimation before making calls
+[api.pricing]
+input_per_million_tokens = 15.00     # $/million input tokens
+output_per_million_tokens = 75.00    # $/million output tokens

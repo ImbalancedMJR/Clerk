@@ -1,0 +1,130 @@
+# ============================================================================
+# Clerk — Permission Configuration
+# ============================================================================
+# This file defines EXACTLY what Clerk is allowed to do.
+# If it's not listed here, Clerk cannot do it. No exceptions.
+#
+# SECURITY NOTE: Review this file carefully. These are real filesystem
+# permissions. A misconfiguration could allow unwanted file operations.
+# ============================================================================
+
+
+# ----------------------------------------------------------------------------
+# Path Permissions
+# ----------------------------------------------------------------------------
+# Define which directories Clerk can access and what it can do there.
+# Paths use forward slashes even on Windows for consistency.
+#
+# access levels:
+#   "read"       — can list and read files
+#   "read_write" — can list, read, create, and modify files
+#   "full"       — can also move and delete files
+
+[paths]
+
+# Your main workspace — full access
+# CHANGE THIS to your actual working directory
+[paths.workspace]
+path = "D:/workspace"
+access = "full"
+description = "Main working directory"
+
+# Documents — read and write, but no deleting
+[paths.documents]
+path = "D:/documents"
+access = "read_write"
+description = "Personal documents"
+
+# Reference material — read only
+[paths.reference]
+path = "D:/reference"
+access = "read"
+description = "Reference material (read-only)"
+
+# Clerk's own data directory — full access (needed for index)
+[paths.clerk_data]
+path = "./data"
+access = "full"
+description = "Clerk internal data storage"
+
+
+# ----------------------------------------------------------------------------
+# Explicitly Denied Paths
+# ----------------------------------------------------------------------------
+# These paths are NEVER accessible, even if they're inside an allowed path.
+# Use this for sensitive subdirectories.
+
+[denied_paths]
+paths = [
+    "C:/Windows",
+    "C:/Program Files",
+    "C:/Program Files (x86)",
+    "C:/Users/*/AppData",
+    "*/.git",           # Don't mess with git internals
+    "*/.env",           # Never read environment files (may contain secrets)
+    "*/node_modules",   # No need to index these
+]
+
+
+# ----------------------------------------------------------------------------
+# File Type Restrictions
+# ----------------------------------------------------------------------------
+# Which file extensions Clerk can interact with.
+
+[file_types]
+
+# Files Clerk can READ (view contents)
+readable = [
+    ".txt", ".md", ".markdown",
+    ".py", ".js", ".ts", ".rs", ".toml", ".yaml", ".yml", ".json",
+    ".csv", ".xml", ".html", ".css",
+    ".log", ".ini", ".cfg",
+]
+
+# Files Clerk can CREATE or MODIFY
+writable = [
+    ".txt", ".md", ".markdown",
+    ".json", ".csv", ".toml", ".yaml", ".yml",
+    ".py", ".js", ".ts",
+]
+
+# Files Clerk can NEVER touch (even in allowed directories)
+forbidden = [
+    ".exe", ".dll", ".sys", ".bat", ".cmd", ".ps1",
+    ".key", ".pem", ".cert", ".p12",
+    ".env", ".secret",
+]
+
+
+# ----------------------------------------------------------------------------
+# Operation Permissions
+# ----------------------------------------------------------------------------
+# Fine-grained control over what operations are allowed.
+
+[operations]
+list_directory = true    # Can list directory contents
+read_file = true         # Can read file contents
+create_file = true       # Can create new files
+modify_file = true       # Can modify existing files
+move_file = true         # Can move/rename files
+delete_file = false      # DISABLED by default — enable with caution
+create_directory = true  # Can create new directories
+
+# Maximum file size Clerk will read (in bytes)
+# Prevents accidentally reading huge files into memory
+max_read_size_bytes = 1_048_576  # 1 MB
+
+# Maximum file size Clerk will create/write
+max_write_size_bytes = 524_288   # 512 KB
+
+
+# ----------------------------------------------------------------------------
+# Index Permissions
+# ----------------------------------------------------------------------------
+# Control what gets indexed and how.
+
+[index]
+auto_index = true              # Automatically index files Clerk interacts with
+index_on_read = true           # Index files when they are read
+index_on_create = true         # Index files when they are created
+max_index_file_size = 524_288  # Don't index files larger than 512 KB
